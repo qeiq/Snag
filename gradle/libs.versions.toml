@@ -5,7 +5,7 @@ ktor = "3.6.2"
 ksoup = "0.2.6"
 coroutines = "1.11.0"
 vanniktechMavenPublish = "0.37.0"
-androidCompileSdk = "36"
+androidCompileSdk = "37"
 androidMinSdk = "24"
 
 [libraries]
