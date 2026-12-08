@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.fleet/
+
+# Local config
+local.properties
+
+# Kotlin / Native
+.kotlin/
+kotlin-js-store/
+
+# OS
+.DS_Store
+Thumbs.db
