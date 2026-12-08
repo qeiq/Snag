@@ -41,7 +41,13 @@ kotlin {
 
     js {
         browser()
-        nodejs()
+        nodejs {
+            testTask {
+                useMocha {
+                    timeout = "60s"
+                }
+            }
+        }
     }
 
     @OptIn(ExperimentalWasmDsl::class)
@@ -62,10 +68,15 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
 
-        commonTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.ktor.client.mock)
+        commonTest {
+            if (providers.gradleProperty("snag.liveTests").map { it.equals("true", ignoreCase = true) }.getOrElse(false)) {
+                kotlin.srcDir("src/liveTest/kotlin")
+            }
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.ktor.client.mock)
+            }
         }
 
         androidMain.dependencies {

@@ -1,16 +1,47 @@
-# Snag
+<p align="center">
+  <img src="assets/snag-icon.png" width="160" alt="Snag Logo" />
+</p>
 
-A clean, lightweight **Kotlin Multiplatform (KMP)** library for fetching and parsing link preview metadata across Android, iOS, macOS, tvOS, watchOS, JVM, JS, Wasm, Linux, and Windows.
+<h1 align="center">Snag</h1>
+
+<p align="center">
+  A clean, lightweight <strong>Kotlin Multiplatform</strong> link metadata fetcher and HTML parser.
+</p>
+
+<p align="center">
+  <a href="https://github.com/qeiq/Snag/actions/workflows/ci.yml">
+    <img src="https://github.com/qeiq/Snag/actions/workflows/ci.yml/badge.svg" height="20" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white" height="20" alt="Kotlin 2.5.0" />
+  <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" height="20" alt="Apache 2.0 License" />
+</p>
+
+<p align="center">
+  <sub>Android · iOS · macOS · tvOS · watchOS · JVM · JS · Wasm · Linux · Windows</sub>
+</p>
+
+---
 
 ## Features
 
 - **100% `commonMain` core** powered by [Ktor Client](https://ktor.io/) and [Ksoup](https://github.com/fleeksoft/ksoup)
-- **Multi-User-Agent fallback**: automatically rotates through curated crawler and browser User-Agents until usable preview metadata is extracted
+- **Multi-User-Agent fallback**: rotates through curated crawler and browser User-Agents until usable preview metadata is extracted
 - **Smart content classification**: classifies links into `WEBPAGE`, `PROFILE`, `VIDEO`, `IMAGE`, `AUDIO`, and `ARTICLE` using URL rules and Open Graph signals
 - **Rich metadata extraction**: Open Graph (`og:*`) → Twitter Cards (`twitter:*`) → standard HTML tags → large body `<img>` → optional icon fallback, with automatic relative URL resolution
 - **Safe, bounded fetching**: validates HTML `Content-Type` and caps downloaded bytes (`maxBytes`) via streaming channels
-- **Flexible configuration**: bring your own `HttpClient`, add custom headers, filter restricted URLs (`urlFilter`), route Web requests through a CORS proxy (`urlTransform`), or plug in custom `MetadataParser` / `ContentTypeClassifier` / `LinkFetcher` implementations
+- **Flexible configuration**: bring your own `HttpClient`, add custom headers, filter disallowed URLs (`urlFilter`), route Web requests through a CORS proxy (`urlTransform`), or plug in custom parsers/classifiers
 - **Offline HTML parsing**: parse raw HTML strings without making network requests
+
+## Supported Targets
+
+| Platform | Targets | Default Ktor Engine |
+| :--- | :--- | :--- |
+| **Android** | `android` (minSdk 24) | `ktor-client-okhttp` |
+| **JVM** | `jvm` (Java 17+) | `ktor-client-okhttp` |
+| **Apple** | `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `tvos*`, `watchos*` | `ktor-client-darwin` |
+| **Web** | `js` (Browser & Node), `wasmJs` (Browser & Node) | `ktor-client-js` |
+| **Linux** | `linuxX64`, `linuxArm64` | `ktor-client-cio` |
+| **Windows** | `mingwX64` | `ktor-client-winhttp` |
 
 ## Usage
 
@@ -39,12 +70,12 @@ val result: Result<LinkMetadata> = snag.fetchCatching("https://example.com/artic
 ```kotlin
 val snag = Snag {
     timeoutMillis = 10_000L
-    maxBytes = 256 * 1024
+    maxBytes = 2 * 1024 * 1024
     fallbackImageToIcon = true
     userAgents = listOf(UserAgents.WHATSAPP, UserAgents.TWITTER_BOT, UserAgents.CHROME_DESKTOP)
     headers["X-Custom-Header"] = "value"
 
-    // Optional: block specific domains or restricted platforms before any network request
+    // Optional: filter URLs before any network request
     urlFilter = { url -> !url.contains("blocked-domain.example") }
 
     // Optional: route JS/Wasm browser requests through a CORS proxy
@@ -63,14 +94,6 @@ val metadata = snag.parse(
 
 ## Development & Testing
 
-All library logic lives in `snag/src/commonMain`. GitHub Actions (`.github/workflows/ci.yml`) runs verification on pushes to `main` and all pull requests across:
-
-- **Linux**: JVM, Android host, JS (Node), WasmJs (Node), Linux Native (`x64` tests + `arm64` compilation)
-- **macOS**: iOS Simulator (`iosSimulatorArm64Test`), macOS (`macosArm64Test`), and iOS/tvOS/watchOS device compilation
-- **Windows**: MinGW Native (`mingwX64Test`)
-
-### Running Tests Locally
-
 ```bash
 # macOS / Linux
 ./gradlew :snag:jvmTest :snag:testAndroidHostTest :snag:jsNodeTest :snag:wasmJsNodeTest
@@ -78,17 +101,6 @@ All library logic lives in `snag/src/commonMain`. GitHub Actions (`.github/workf
 # Windows
 .\gradlew.bat :snag:jvmTest :snag:testAndroidHostTest :snag:jsNodeTest :snag:wasmJsNodeTest :snag:mingwX64Test
 ```
-
-## Publishing to Maven Central
-
-1. Update `GROUP`, `VERSION_NAME`, and `POM_*` in `gradle.properties`.
-2. Configure these GitHub repository secrets:
-   - `MAVEN_CENTRAL_USERNAME`
-   - `MAVEN_CENTRAL_PASSWORD`
-   - `SIGNING_IN_MEMORY_KEY`
-   - `SIGNING_IN_MEMORY_KEY_ID`
-   - `SIGNING_IN_MEMORY_KEY_PASSWORD`
-3. Push a release tag (`git tag v0.1.0 && git push origin v0.1.0`) to build and publish all targets from `macos-latest`.
 
 ## License
 

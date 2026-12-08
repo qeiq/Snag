@@ -1,0 +1,89 @@
+name: Live Smoke Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly Monday 06:00 UTC live verification against real websites
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: live-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-linux:
+    name: Linux Live (JVM, Android, Linux CIO, JS, WasmJs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Live fetch tests (JVM, Android host, Linux Native CIO)
+        run: >
+          ./gradlew
+          :snag:jvmTest
+          :snag:testAndroidHostTest
+          :snag:linuxX64Test
+          -Psnag.liveTests=true
+          --tests "*SnagLiveIntegrationTest*"
+
+      - name: Live fetch tests (JS Node)
+        run: >
+          ./gradlew
+          :snag:jsNodeTest
+          -Psnag.liveTests=true
+          --tests "*SnagLiveIntegrationTest*"
+
+      - name: Live fetch tests (WasmJs Node)
+        run: >
+          ./gradlew
+          :snag:wasmJsNodeTest
+          -Psnag.liveTests=true
+          --tests "*SnagLiveIntegrationTest*"
+
+  live-apple:
+    name: Apple Live (iOS Simulator & macOS Darwin)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Live fetch tests (iOS Simulator & macOS Darwin)
+        run: >
+          ./gradlew
+          :snag:iosSimulatorArm64Test
+          :snag:macosArm64Test
+          -Psnag.liveTests=true
+          --tests "*SnagLiveIntegrationTest*"
+
+  live-windows:
+    name: Windows Live (MinGW WinHttp)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Live fetch tests (Windows Native WinHttp)
+        run: >
+          ./gradlew.bat
+          :snag:mingwX64Test
+          "-Psnag.liveTests=true"
+          --tests "*SnagLiveIntegrationTest*"

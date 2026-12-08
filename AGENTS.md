@@ -62,7 +62,8 @@ io.github.qeiq.snag/
    - Preserve `urlTransform` (Web CORS proxy support) and `urlFilter` (caller-controlled domain/platform allow/deny filtering).
 5. **Testing Standards:**
    - Every layer has dedicated offline tests in `snag/src/commonTest/kotlin/io/github/qeiq/snag/`.
-   - Use Ktor's `MockEngine` (`ktor-client-mock`) for all network tests — never rely on live external websites in unit tests.
+   - Use Ktor's `MockEngine` (`ktor-client-mock`) for all default unit tests — never rely on live external websites in `commonTest`.
+   - Opt-in live network smoke tests live in `snag/src/liveTest/kotlin/io/github/qeiq/snag/` (compiled only when `-Psnag.liveTests=true` is passed) and run across all platforms (including iOS Simulator) via `.github/workflows/live-tests.yml`.
    - Every new feature, extraction fallback, classifier rule, or bug fix must add or update unit tests in `commonTest`.
 
 ## Build & Test Commands

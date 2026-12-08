@@ -49,8 +49,10 @@ public class SnagConfig {
 
     /**
      * Maximum number of bytes read from the response body to avoid downloading large payloads.
+     * Defaults to 2 MiB to accommodate heavy pages (such as app store listings) whose `<head>`
+     * metadata appears after large inline stylesheets or scripts.
      */
-    public var maxBytes: Int = 256 * 1024
+    public var maxBytes: Int = 2 * 1024 * 1024
 
     /**
      * Whether HTTP redirects are followed automatically by the default [HttpClient].
