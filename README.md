@@ -9,6 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://central.sonatype.com/artifact/io.github.qeiq/snag">
+    <img src="https://img.shields.io/maven-central/v/io.github.qeiq/snag?label=Maven%20Central&color=blue" height="20" alt="Maven Central" />
+  </a>
   <a href="https://github.com/qeiq/Snag/actions/workflows/ci.yml">
     <img src="https://github.com/qeiq/Snag/actions/workflows/ci.yml/badge.svg" height="20" alt="CI" />
   </a>
@@ -42,6 +45,20 @@
 | **Web** | `js` (Browser & Node), `wasmJs` (Browser & Node) | `ktor-client-js` |
 | **Linux** | `linuxX64`, `linuxArm64` | `ktor-client-curl` |
 | **Windows** | `mingwX64` | `ktor-client-winhttp` |
+
+## Installation
+
+```kotlin
+// Kotlin Multiplatform (commonMain)
+implementation("io.github.qeiq:snag:0.1.0")
+```
+
+## Documentation
+
+- [Getting Started](docs/getting-started.md) — Installation, quick start, lifecycle, and supported platforms
+- [Configuration](docs/configuration.md) — `SnagConfig` DSL, User-Agent fallbacks, custom `HttpClient`, CORS proxy, and URL filtering
+- [Parsing & Classification](docs/parsing-and-classification.md) — `LinkMetadata`, extraction priorities, `LinkContentType`, and custom plugins
+- [Error Handling & Best Practices](docs/error-handling.md) — Exceptions, cancellation safety, caching, and testing
 
 ## Usage
 
