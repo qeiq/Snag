@@ -40,7 +40,7 @@
 | **JVM** | `jvm` (Java 17+) | `ktor-client-okhttp` |
 | **Apple** | `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `tvos*`, `watchos*` | `ktor-client-darwin` |
 | **Web** | `js` (Browser & Node), `wasmJs` (Browser & Node) | `ktor-client-js` |
-| **Linux** | `linuxX64`, `linuxArm64` | `ktor-client-cio` |
+| **Linux** | `linuxX64`, `linuxArm64` | `ktor-client-curl` |
 | **Windows** | `mingwX64` | `ktor-client-winhttp` |
 
 ## Usage
