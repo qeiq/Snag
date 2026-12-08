@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -116,5 +117,13 @@ mavenPublishing {
         providers.environmentVariable("ORG_GRADLE_PROJECT_signingInMemoryKey").isPresent
     if (hasSigningKey) {
         signAllPublications()
+    }
+}
+
+val iosSimulatorUdid = providers.gradleProperty("snag.iosSimulator").orNull
+if (!iosSimulatorUdid.isNullOrBlank()) {
+    tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+        standalone.set(false)
+        device.set(iosSimulatorUdid)
     }
 }

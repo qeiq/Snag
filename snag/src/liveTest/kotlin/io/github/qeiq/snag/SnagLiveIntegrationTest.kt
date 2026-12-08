@@ -44,10 +44,18 @@ class SnagLiveIntegrationTest {
         url: String,
         requireImage: Boolean,
     ) = runTest(timeout = 45.seconds) {
-        val metadata = withContext(Dispatchers.Default) {
-            Snag().use { snag ->
-                snag.fetch(url)
+        val metadata = try {
+            withContext(Dispatchers.Default) {
+                Snag().use { snag ->
+                    snag.fetch(url)
+                }
             }
+        } catch (error: Throwable) {
+            println(
+                "[SnagLive ERROR] $url => ${error::class.simpleName}: ${error.message} | " +
+                    "cause=${error.cause?.let { "${it::class.simpleName}: ${it.message}" }}",
+            )
+            throw error
         }
 
         println(

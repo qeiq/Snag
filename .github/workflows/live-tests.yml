@@ -63,12 +63,22 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Boot iOS Simulator for live networking
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available iPhone -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(dev['udid'] for r in d.values() for dev in r if dev.get('isAvailable') and 'iPhone' in dev.get('name','')))")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Booting iOS Simulator $UDID..."
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
       - name: Live fetch tests (iOS Simulator & macOS Darwin)
         run: >
           ./gradlew
           :snag:iosSimulatorArm64Test
           :snag:macosArm64Test
           -Psnag.liveTests=true
+          -Psnag.iosSimulator="${{ steps.sim.outputs.udid }}"
           --tests "*SnagLiveIntegrationTest*"
 
   live-windows:
